@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SIPS — Sistem Informasi Pendaftaran Sandar</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root{--navy:#0a1628;--navy2:#112240;--green:#15803d;--green2:#166534;--green-light:#dcfce7;--gold:#ca8a04;--gold-light:#fef9c3;--gray:#94a3b8;--gray-light:#f1f5f9;--border:#e2e8f0;--text:#1e293b;--text2:#475569;--white:#f8fafc}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'DM Sans',sans-serif;background:var(--white);color:var(--text)}
+nav{background:var(--navy);padding:0 2rem;display:flex;align-items:center;justify-content:space-between;height:64px;position:sticky;top:0;z-index:100;border-bottom:2px solid var(--green)}
+.nav-brand{font-family:'DM Serif Display',serif;color:var(--white);font-size:20px}
+.nav-brand span{color:#4ade80}
+.nav-links{display:flex;gap:4px}
+.nav-link{color:#94a3b8;font-size:14px;padding:8px 14px;border-radius:6px;cursor:pointer;transition:.2s;border:none;background:none;font-family:'DM Sans',sans-serif}
+.nav-link:hover,.nav-link.active{color:var(--white);background:rgba(255,255,255,.08)}
+.nav-link.active{color:#4ade80}
+.page{display:none;min-height:calc(100vh - 64px)}
+.page.active{display:block}
+.hero{background:var(--navy);padding:5rem 2rem 4rem;text-align:center;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 70% 60% at 50% 0%,rgba(21,128,61,.15) 0%,transparent 70%);pointer-events:none}
+.hero-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(21,128,61,.15);border:1px solid rgba(21,128,61,.4);color:#bbf7d0;font-size:12px;padding:4px 14px;border-radius:20px;margin-bottom:1.5rem}
+.hero h1{font-family:'DM Serif Display',serif;font-size:clamp(2rem,5vw,3.5rem);color:var(--white);line-height:1.1;margin-bottom:1rem}
+.hero h1 em{color:#4ade80;font-style:italic}
+.hero p{color:#94a3b8;font-size:16px;max-width:480px;margin:0 auto 2.5rem;line-height:1.7}
+.hero-btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.btn{padding:12px 24px;border-radius:8px;font-size:14px;font-weight:500;cursor:pointer;border:none;font-family:'DM Sans',sans-serif;transition:.2s;display:inline-flex;align-items:center;gap:8px}
+.btn-primary{background:var(--green);color:var(--white)}
+.btn-primary:hover{background:var(--green2)}
+.btn-outline{background:transparent;color:var(--white);border:1px solid rgba(255,255,255,.25)}
+.btn-outline:hover{background:rgba(255,255,255,.08)}
+.btn-sm{padding:8px 16px;font-size:13px}
+.btn-gold{background:var(--gold);color:var(--white)}
+.btn-gold:hover{background:#a16207}
+.stats-bar{background:var(--navy2);border-bottom:1px solid #1e3a5f;display:flex;justify-content:center}
+.stat-item{padding:1.25rem 2.5rem;text-align:center;border-right:1px solid #1e3a5f}
+.stat-item:last-child{border-right:none}
+.stat-num{font-family:'DM Serif Display',serif;font-size:28px;color:#4ade80}
+.stat-label{font-size:12px;color:#64748b;margin-top:2px}
+.container{max-width:1100px;margin:0 auto;padding:2rem}
+.card{background:var(--white);border:1px solid var(--border);border-radius:16px;overflow:hidden}
+.card-header{padding:1.25rem 1.5rem;background:var(--navy);display:flex;align-items:center;gap:10px}
+.card-header h3{font-family:'DM Serif Display',serif;color:var(--white);font-size:18px}
+.card-body{padding:1.5rem}
+.form-group{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.form-label{font-size:13px;color:var(--text2);font-weight:500}
+.form-input,.form-select,.form-textarea{padding:10px 12px;border-radius:8px;border:1px solid var(--border);background:var(--white);color:var(--text);font-size:14px;font-family:'DM Sans',sans-serif;outline:none;transition:.2s}
+.form-input:focus,.form-select:focus,.form-textarea:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(21,128,61,.1)}
+.form-textarea{resize:vertical;min-height:90px}
+.badge-status{display:inline-block;padding:4px 12px;border-radius:20px;font-size:12px;font-weight:600}
+.badge-menunggu{background:var(--gold-light);color:var(--gold)}
+.badge-disetujui{background:var(--green-light);color:var(--green2)}
+.badge-ditolak{background:#fee2e2;color:#dc2626}
+.badge-proses{background:#dbeafe;color:#1d4ed8}
+table{width:100%;border-collapse:collapse}
+thead th{background:var(--navy);color:#94a3b8;font-size:12px;font-weight:500;text-transform:uppercase;letter-spacing:.5px;padding:12px 14px;text-align:left}
+tbody tr{border-bottom:1px solid var(--border);transition:.15s}
+tbody tr:hover{background:#f8fafc}
+tbody td{padding:12px 14px;font-size:14px}
+.notif{position:fixed;top:76px;right:20px;z-index:999;background:var(--navy);border:1px solid var(--green);color:var(--white);padding:12px 20px;border-radius:10px;font-size:14px;display:none;align-items:center;gap:8px;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+.notif.show{display:flex;animation:slideIn .3s ease}
+@keyframes slideIn{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:translateX(0)}}
+.feature-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1.5rem;padding:3rem 2rem;max-width:1100px;margin:0 auto}
+.feature-card{border:1px solid var(--border);border-radius:12px;padding:1.5rem;transition:.2s}
+.feature-card:hover{border-color:var(--green);box-shadow:0 4px 20px rgba(21,128,61,.08)}
+.feature-icon{width:44px;height:44px;background:var(--green-light);border-radius:10px;display:flex;align-items:center;justify-content:center;margin-bottom:1rem;font-size:22px}
+.feature-card h4{font-size:15px;font-weight:600;margin-bottom:6px}
+.feature-card p{font-size:13px;color:var(--text2);line-height:1.7}
+footer{background:var(--navy);border-top:1px solid #1e3a5f;padding:2rem;text-align:center;color:#475569;font-size:13px}
+footer span{color:#4ade80}
+.two-col{display:grid;grid-template-columns:1fr 360px;gap:1.5rem;align-items:start}
+@media(max-width:768px){.two-col{grid-template-columns:1fr}.stats-bar{flex-wrap:wrap}.stat-item{flex:1;min-width:120px;border:none;border-bottom:1px solid #1e3a5f}nav{padding:0 1rem}}
+</style>
+</head>
+<body>
+<div class="notif" id="notif"><span>✓</span><span id="notif-text">Berhasil!</span></div>
+
+<nav>
+  <div style="display:flex;align-items:center;gap:10px">
+    <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+      <rect width="32" height="32" rx="8" fill="#15803d" opacity=".2"/>
+      <path d="M6 24h20M6 18h20M10 12h12M14 6h4" stroke="#4ade80" stroke-width="2" stroke-linecap="round"/>
+      <circle cx="24" cy="18" r="5" fill="#0a1628" stroke="#4ade80" stroke-width="1.5"/>
+      <path d="M22.5 18l1 1 2-2" stroke="#4ade80" stroke-width="1.2" stroke-linecap="round"/>
+    </svg>
+    <span class="nav-brand">SI<span>PS</span></span>
+  </div>
+  <div class="nav-links">
+    <button class="nav-link active" onclick="showPage('beranda')">Beranda</button>
+    <button class="nav-link" onclick="showPage('daftar')">Daftar Sandar</button>
+    <button class="nav-link" onclick="showPage('status')">Cek Status</button>
+    <button class="nav-link" onclick="showPage('admin')">Admin</button>
+    <button class="nav-link" onclick="showPage('tentang')">Tentang</button>
+  </div>
+</nav>
+
+<!-- BERANDA -->
+<div class="page active" id="page-beranda">
+  <div class="hero">
+    <div class="hero-badge">⚓ Sistem Informasi Pelabuhan</div>
+    <h1>Pendaftaran Sandar Kapal<br><em>Cepat & Terstruktur</em></h1>
+    <p>Platform pendaftaran sandar kapal secara digital. Ajukan permohonan sandar dan pantau status persetujuannya secara real-time.</p>
+    <div class="hero-btns">
+      <button class="btn btn-primary" onclick="showPage('daftar')">📋 Daftar Sandar</button>
+      <button class="btn btn-outline" onclick="showPage('status')">🔍 Cek Status</button>
+    </div>
+  </div>
+  <div class="stats-bar">
+    <div class="stat-item"><div class="stat-num" id="stat-total">0</div><div class="stat-label">Total Pendaftaran</div></div>
+    <div class="stat-item"><div class="stat-num" id="stat-tunggu">0</div><div class="stat-label">Menunggu</div></div>
+    <div class="stat-item"><div class="stat-num" id="stat-setuju">0</div><div class="stat-label">Disetujui</div></div>
+    <div class="stat-item"><div class="stat-num" id="stat-proses">0</div><div class="stat-label">Diproses</div></div>
+  </div>
+  <div class="container">
+    <div style="margin:2rem 0 1rem;display:flex;align-items:baseline;justify-content:space-between">
+      <div><h2 style="font-family:'DM Serif Display',serif;font-size:22px">Pendaftaran Terbaru</h2>
+      <p style="color:var(--text2);font-size:13px;margin-top:4px">Daftar permohonan sandar kapal terkini</p></div>
+      <button class="btn btn-primary btn-sm" onclick="showPage('daftar')">+ Daftar Sandar</button>
+    </div>
+    <div style="overflow-x:auto;border-radius:12px;border:1px solid var(--border)">
+      <table><thead><tr><th>No. Reg</th><th>Nama Kapal</th><th>Dermaga</th><th>Tgl Sandar</th><th>Status</th></tr></thead>
+      <tbody id="home-tbody"></tbody></table>
+    </div>
+  </div>
+</div>
+
+<!-- DAFTAR SANDAR -->
+<div class="page" id="page-daftar">
+  <div class="container" style="padding-top:2rem;max-width:750px">
+    <div style="margin-bottom:1.5rem">
+      <h2 style="font-family:'DM Serif Display',serif;font-size:24px">📋 Formulir Pendaftaran Sandar</h2>
+      <p style="color:var(--text2);font-size:14px;margin-top:4px">Isi data kapal dan rencana sandar secara lengkap</p>
+    </div>
+    <div class="card">
+      <div class="card-header"><h3>Data Kapal & Permohonan Sandar</h3></div>
+      <div class="card-body">
+        <p style="font-size:13px;color:var(--text2);margin-bottom:1rem;padding:10px;background:var(--gray-light);border-radius:8px">📌 Lengkapi semua data dengan benar. Nomor registrasi akan diberikan otomatis setelah pendaftaran.</p>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+          <div class="form-group"><label class="form-label">Nama Kapal *</label><input class="form-input" id="f-kapal" placeholder="KM Bukit Siguntang"></div>
+          <div class="form-group"><label class="form-label">Jenis Kapal *</label>
+            <select class="form-select" id="f-jenis">
+              <option value="">-- Pilih Jenis --</option>
+              <option>Kapal Penumpang</option><option>Kapal Kargo</option>
+              <option>Kapal Tanker</option><option>Kapal Kontainer</option>
+              <option>Kapal Ro-Ro</option><option>Kapal Feri</option>
+            </select>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+          <div class="form-group"><label class="form-label">Nama Pemilik/Agen *</label><input class="form-input" id="f-agen" placeholder="PT Pelayaran Nusantara"></div>
+          <div class="form-group"><label class="form-label">No. IMO / Registrasi Kapal *</label><input class="form-input" id="f-imo" placeholder="IMO-1234567"></div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px">
+          <div class="form-group"><label class="form-label">GT (Gross Tonnage)</label><input class="form-input" id="f-gt" placeholder="5000" type="number"></div>
+          <div class="form-group"><label class="form-label">Panjang Kapal (m)</label><input class="form-input" id="f-panjang" placeholder="120" type="number"></div>
+          <div class="form-group"><label class="form-label">Bendera Kapal</label><input class="form-input" id="f-bendera" placeholder="Indonesia"></div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+          <div class="form-group"><label class="form-label">Dermaga yang Diminta *</label>
+            <select class="form-select" id="f-dermaga">
+              <option value="">-- Pilih Dermaga --</option>
+              <option>Dermaga 1 – Penumpang</option><option>Dermaga 2 – Kargo</option>
+              <option>Dermaga 3 – Tanker</option><option>Dermaga 4 – Kontainer</option>
+              <option>Dermaga 5 – Feri</option>
+            </select>
+          </div>
+          <div class="form-group"><label class="form-label">Asal Pelabuhan *</label><input class="form-input" id="f-asal" placeholder="Surabaya"></div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+          <div class="form-group"><label class="form-label">Tanggal Sandar *</label><input class="form-input" id="f-tgl-sandar" type="date"></div>
+          <div class="form-group"><label class="form-label">Estimasi Durasi Sandar</label><input class="form-input" id="f-durasi" placeholder="2 hari"></div>
+        </div>
+        <div class="form-group"><label class="form-label">Tujuan / Keterangan</label><textarea class="form-textarea" id="f-ket" placeholder="Bongkar muat, pengisian BBM, perbaikan, dll..."></textarea></div>
+        <button class="btn btn-primary" onclick="kirimPendaftaran()" style="width:100%">📤 Kirim Permohonan Sandar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CEK STATUS -->
+<div class="page" id="page-status">
+  <div class="container" style="padding-top:2rem;max-width:700px">
+    <div style="margin-bottom:1.5rem">
+      <h2 style="font-family:'DM Serif Display',serif;font-size:24px">🔍 Cek Status Pendaftaran</h2>
+      <p style="color:var(--text2);font-size:14px;margin-top:4px">Masukkan nomor registrasi untuk melihat status</p>
+    </div>
+    <div class="card" style="margin-bottom:1.5rem">
+      <div class="card-body">
+        <div style="display:flex;gap:10px">
+          <input class="form-input" id="track-input" placeholder="Contoh: SIPS-2024-001" style="flex:1">
+          <button class="btn btn-primary" onclick="cekStatus()">Cek Status</button>
+        </div>
+      </div>
+    </div>
+    <div id="track-result"></div>
+  </div>
+</div>
+
+<!-- ADMIN -->
+<div class="page" id="page-admin">
+  <div class="container" style="padding-top:2rem">
+    <div style="margin-bottom:1.5rem;display:flex;align-items:center;justify-content:space-between">
+      <div>
+        <h2 style="font-family:'DM Serif Display',serif;font-size:24px">⚙️ Panel Admin</h2>
+        <p style="color:var(--text2);font-size:14px;margin-top:4px">Kelola permohonan pendaftaran sandar kapal</p>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-gold btn-sm" onclick="exportPDF()">⬇ Cetak PDF</button>
+        <button class="btn btn-sm" style="background:#fee2e2;color:#dc2626;border:none" onclick="resetData()">Reset Data</button>
+      </div>
+    </div>
+    <div style="display:flex;gap:10px;margin-bottom:1.5rem;flex-wrap:wrap">
+      <select class="form-select" id="filter-status" onchange="renderAdmin()" style="width:160px">
+        <option value="">Semua Status</option>
+        <option>Menunggu</option><option>Diproses</option>
+        <option>Disetujui</option><option>Ditolak</option>
+      </select>
+      <select class="form-select" id="filter-dermaga" onchange="renderAdmin()" style="width:220px">
+        <option value="">Semua Dermaga</option>
+        <option>Dermaga 1 – Penumpang</option><option>Dermaga 2 – Kargo</option>
+        <option>Dermaga 3 – Tanker</option><option>Dermaga 4 – Kontainer</option>
+        <option>Dermaga 5 – Feri</option>
+      </select>
+    </div>
+    <div style="overflow-x:auto;border-radius:12px;border:1px solid var(--border)">
+      <table>
+        <thead><tr><th>No. Reg</th><th>Nama Kapal</th><th>Jenis</th><th>Dermaga</th><th>Tgl Sandar</th><th>Status</th><th>Aksi</th></tr></thead>
+        <tbody id="admin-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- TENTANG -->
+<div class="page" id="page-tentang">
+  <div style="background:var(--navy);padding:4rem 2rem;text-align:center">
+    <h1 style="font-family:'DM Serif Display',serif;color:var(--white);font-size:2.5rem;margin-bottom:1rem">Tentang SIPS</h1>
+    <p style="color:#94a3b8;max-width:560px;margin:0 auto;line-height:1.8">Sistem Informasi Pendaftaran Sandar dirancang untuk memudahkan proses pendaftaran sandar kapal secara digital, transparan, dan efisien.</p>
+  </div>
+  <div class="feature-grid">
+    <div class="feature-card"><div class="feature-icon">📋</div><h4>Form Digital</h4><p>Pendaftaran sandar kapal dilakukan secara online tanpa perlu datang langsung ke kantor pelabuhan.</p></div>
+    <div class="feature-card"><div class="feature-icon">🔍</div><h4>Tracking Status</h4><p>Pantau status permohonan sandar secara real-time menggunakan nomor registrasi.</p></div>
+    <div class="feature-card"><div class="feature-icon">⚙️</div><h4>Panel Admin</h4><p>Admin dapat mengelola, memverifikasi, dan memperbarui status pendaftaran sandar dengan mudah.</p></div>
+    <div class="feature-card"><div class="feature-icon">📄</div><h4>Ekspor PDF</h4><p>Cetak laporan rekapitulasi pendaftaran sandar dalam format PDF untuk keperluan arsip.</p></div>
+    <div class="feature-card"><div class="feature-icon">🚢</div><h4>Manajemen Dermaga</h4><p>Sistem pengelolaan dermaga yang terstruktur berdasarkan jenis kapal dan ketersediaan slot.</p></div>
+    <div class="feature-card"><div class="feature-icon">📱</div><h4>Responsif</h4><p>Dapat diakses dari perangkat apapun — desktop, tablet, maupun smartphone.</p></div>
+  </div>
+</div>
+
+<footer><p>© 2024 <span>SIPS</span> — Sistem Informasi Pendaftaran Sandar | Dibuat untuk keperluan akademik</p></footer>
+
+<script>
+const DUMMY=[
+  {id:'SIPS-2024-001',kapal:'KM Bukit Siguntang',jenis:'Kapal Penumpang',agen:'PT PELNI',imo:'IMO-9123456',gt:14000,panjang:194,bendera:'Indonesia',dermaga:'Dermaga 1 – Penumpang',asal:'Surabaya',tglSandar:'2024-11-10',durasi:'2 hari',ket:'Bongkar penumpang dari Surabaya',status:'Disetujui',tgl:'2024-11-08'},
+  {id:'SIPS-2024-002',kapal:'MV Meratus Makassar',jenis:'Kapal Kargo',agen:'PT Meratus Line',imo:'IMO-8234567',gt:8500,panjang:140,bendera:'Indonesia',dermaga:'Dermaga 2 – Kargo',asal:'Makassar',tglSandar:'2024-11-12',durasi:'3 hari',ket:'Bongkar muat kargo umum',status:'Diproses',tgl:'2024-11-10'},
+  {id:'SIPS-2024-003',kapal:'MT Pertamina 1',jenis:'Kapal Tanker',agen:'PT Pertamina',imo:'IMO-7345678',gt:25000,panjang:180,bendera:'Indonesia',dermaga:'Dermaga 3 – Tanker',asal:'Balikpapan',tglSandar:'2024-11-14',durasi:'1 hari',ket:'Pengisian BBM pelabuhan',status:'Menunggu',tgl:'2024-11-13'},
+  {id:'SIPS-2024-004',kapal:'KM Lambelu',jenis:'Kapal Penumpang',agen:'PT PELNI',imo:'IMO-6456789',gt:12000,panjang:160,bendera:'Indonesia',dermaga:'Dermaga 1 – Penumpang',asal:'Ambon',tglSandar:'2024-11-15',durasi:'2 hari',ket:'Transit penumpang rute timur',status:'Disetujui',tgl:'2024-11-13'},
+  {id:'SIPS-2024-005',kapal:'MV Ever Given',jenis:'Kapal Kontainer',agen:'Evergreen Marine',imo:'IMO-5567890',gt:220000,panjang:400,bendera:'Panama',dermaga:'Dermaga 4 – Kontainer',asal:'Singapura',tglSandar:'2024-11-16',durasi:'4 hari',ket:'Bongkar muat kontainer internasional',status:'Ditolak',tgl:'2024-11-14'},
+];
+
+function getData(){const d=localStorage.getItem('sips_data');return d?JSON.parse(d):[...DUMMY]}
+function saveData(d){localStorage.setItem('sips_data',JSON.stringify(d))}
+if(!localStorage.getItem('sips_data'))saveData(DUMMY);
+
+function showPage(p){
+  document.querySelectorAll('.page').forEach(el=>el.classList.remove('active'));
+  document.querySelectorAll('.nav-link').forEach(el=>el.classList.remove('active'));
+  document.getElementById('page-'+p).classList.add('active');
+  const idx={beranda:0,daftar:1,status:2,admin:3,tentang:4};
+  document.querySelectorAll('.nav-link')[idx[p]].classList.add('active');
+  if(p==='beranda')renderHome();
+  if(p==='admin')renderAdmin();
+  window.scrollTo(0,0);
+}
+
+function badgeStatus(s){
+  const map={Menunggu:'badge-menunggu',Diproses:'badge-proses',Disetujui:'badge-disetujui',Ditolak:'badge-ditolak'};
+  return `<span class="badge-status ${map[s]||'badge-menunggu'}">${s}</span>`;
+}
+
+function renderHome(){
+  const data=getData();
+  document.getElementById('stat-total').textContent=data.length;
+  document.getElementById('stat-tunggu').textContent=data.filter(d=>d.status==='Menunggu').length;
+  document.getElementById('stat-setuju').textContent=data.filter(d=>d.status==='Disetujui').length;
+  document.getElementById('stat-proses').textContent=data.filter(d=>d.status==='Diproses').length;
+  document.getElementById('home-tbody').innerHTML=data.slice().reverse().slice(0,6).map(d=>`<tr>
+    <td style="font-weight:600;color:#15803d">${d.id}</td>
+    <td>${d.kapal}<br><span style="font-size:11px;color:var(--text2)">${d.jenis}</span></td>
+    <td>${d.dermaga}</td>
+    <td>${d.tglSandar}</td>
+    <td>${badgeStatus(d.status)}</td>
+  </tr>`).join('');
+}
+
+function kirimPendaftaran(){
+  const kapal=document.getElementById('f-kapal').value.trim();
+  const jenis=document.getElementById('f-jenis').value;
+  const agen=document.getElementById('f-agen').value.trim();
+  const imo=document.getElementById('f-imo').value.trim();
+  const dermaga=document.getElementById('f-dermaga').value;
+  const asal=document.getElementById('f-asal').value.trim();
+  const tglSandar=document.getElementById('f-tgl-sandar').value;
+  if(!kapal||!jenis||!agen||!imo||!dermaga||!asal||!tglSandar){showNotif('❌ Lengkapi semua field wajib!');return}
+  const data=getData();
+  const id='SIPS-'+new Date().getFullYear()+'-'+String(data.length+1).padStart(3,'0');
+  data.push({id,kapal,jenis,agen,imo,
+    gt:document.getElementById('f-gt').value||'-',
+    panjang:document.getElementById('f-panjang').value||'-',
+    bendera:document.getElementById('f-bendera').value||'Indonesia',
+    dermaga,asal,tglSandar,
+    durasi:document.getElementById('f-durasi').value||'-',
+    ket:document.getElementById('f-ket').value||'-',
+    status:'Menunggu',tgl:new Date().toISOString().split('T')[0]
+  });
+  saveData(data);
+  ['f-kapal','f-agen','f-imo','f-gt','f-panjang','f-bendera','f-asal','f-tgl-sandar','f-durasi','f-ket'].forEach(i=>document.getElementById(i).value='');
+  document.getElementById('f-jenis').value='';document.getElementById('f-dermaga').value='';
+  showNotif(`✓ Pendaftaran berhasil! No. Reg: ${id}`);
+  setTimeout(()=>{showPage('status');document.getElementById('track-input').value=id;},2000);
+}
+
+function cekStatus(){
+  const id=document.getElementById('track-input').value.trim().toUpperCase();
+  const item=getData().find(d=>d.id===id);
+  const result=document.getElementById('track-result');
+  if(!item){result.innerHTML=`<div style="background:white;border:1px solid var(--border);border-radius:16px;padding:2rem;text-align:center;color:var(--text2)">Nomor registrasi tidak ditemukan.</div>`;return}
+  const steps=[
+    {label:'Permohonan Diterima',desc:'Sistem telah menerima permohonan sandar',done:true},
+    {label:'Verifikasi Dokumen',desc:'Admin sedang memeriksa kelengkapan dokumen kapal',done:item.status!=='Menunggu'},
+    {label:'Proses Persetujuan',desc:'Permohonan sedang diproses oleh petugas pelabuhan',done:item.status==='Disetujui'||item.status==='Ditolak'},
+    {label:'Keputusan Final',desc:item.status==='Disetujui'?'Permohonan disetujui':item.status==='Ditolak'?'Permohonan ditolak':'Menunggu keputusan',done:item.status==='Disetujui'||item.status==='Ditolak'},
+  ];
+  result.innerHTML=`<div style="background:white;border:1px solid var(--border);border-radius:16px;padding:1.5rem">
+    <div style="display:flex;justify-content:space-between;align-items:start;margin-bottom:1rem">
+      <div><h4 style="font-size:16px;font-weight:600">${item.id}</h4>
+      <p style="font-size:13px;color:var(--text2);margin-top:2px">${item.kapal} • ${item.dermaga}</p></div>
+      ${badgeStatus(item.status)}
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:1rem">
+      <div style="background:var(--gray-light);border-radius:8px;padding:10px;font-size:13px"><b>Jenis Kapal:</b><br>${item.jenis}</div>
+      <div style="background:var(--gray-light);border-radius:8px;padding:10px;font-size:13px"><b>Tgl Sandar:</b><br>${item.tglSandar}</div>
+      <div style="background:var(--gray-light);border-radius:8px;padding:10px;font-size:13px"><b>Asal:</b><br>${item.asal}</div>
+      <div style="background:var(--gray-light);border-radius:8px;padding:10px;font-size:13px"><b>Durasi:</b><br>${item.durasi}</div>
+    </div>
+    <div style="margin-top:1rem">
+      ${steps.map((s,i)=>`<div style="display:flex;gap:12px;margin-bottom:12px">
+        <div style="display:flex;flex-direction:column;align-items:center">
+          <div style="width:12px;height:12px;border-radius:50%;background:${s.done?'#15803d':'#e2e8f0'};margin-top:3px;flex-shrink:0"></div>
+          ${i<steps.length-1?`<div style="width:2px;height:28px;background:#e2e8f0;margin-left:5px"></div>`:''}
+        </div>
+        <div><p style="font-size:13px;font-weight:600;color:${s.done?'#15803d':'var(--text)'}">${s.label}</p>
+        <p style="font-size:12px;color:var(--text2)">${s.desc}</p></div>
+      </div>`).join('')}
+    </div>
+  </div>`;
+}
+
+function renderAdmin(){
+  const fs=document.getElementById('filter-status').value;
+  const fd=document.getElementById('filter-dermaga').value;
+  let data=getData().filter(d=>(!fs||d.status===fs)&&(!fd||d.dermaga===fd));
+  document.getElementById('admin-tbody').innerHTML=data.slice().reverse().map(d=>`<tr>
+    <td style="font-weight:600;color:#15803d;font-size:12px">${d.id}</td>
+    <td>${d.kapal}<br><span style="font-size:11px;color:var(--text2)">${d.agen}</span></td>
+    <td style="font-size:12px">${d.jenis}</td>
+    <td style="font-size:12px">${d.dermaga}</td>
+    <td style="font-size:12px">${d.tglSandar}</td>
+    <td>${badgeStatus(d.status)}</td>
+    <td>
+      <select onchange="ubahStatus('${d.id}',this.value)" style="font-size:12px;padding:4px 8px;border:1px solid var(--border);border-radius:6px;background:white;cursor:pointer">
+        <option ${d.status==='Menunggu'?'selected':''}>Menunggu</option>
+        <option ${d.status==='Diproses'?'selected':''}>Diproses</option>
+        <option ${d.status==='Disetujui'?'selected':''}>Disetujui</option>
+        <option ${d.status==='Ditolak'?'selected':''}>Ditolak</option>
+      </select>
+    </td>
+  </tr>`).join('');
+}
+
+function ubahStatus(id,status){
+  const data=getData();const idx=data.findIndex(d=>d.id===id);
+  if(idx>-1){data[idx].status=status;saveData(data);renderAdmin();renderHome();showNotif('✓ Status diperbarui')}
+}
+
+function resetData(){if(!confirm('Reset semua data?'))return;localStorage.removeItem('sips_data');renderHome();renderAdmin();showNotif('✓ Data direset')}
+
+function exportPDF(){
+  const {jsPDF}=window.jspdf;const doc=new jsPDF();const data=getData();
+  doc.setFontSize(16);doc.setFont('helvetica','bold');
+  doc.text('SIPS - Sistem Informasi Pendaftaran Sandar',14,18);
+  doc.setFontSize(10);doc.setFont('helvetica','normal');
+  doc.text('Laporan Rekapitulasi | '+new Date().toLocaleDateString('id-ID'),14,26);
+  doc.line(14,30,196,30);
+  let y=38;
+  doc.setFont('helvetica','bold');doc.setFontSize(9);
+  doc.text('No.Reg',14,y);doc.text('Kapal',50,y);doc.text('Dermaga',100,y);doc.text('Tgl Sandar',148,y);doc.text('Status',172,y);
+  y+=4;doc.line(14,y,196,y);y+=6;doc.setFont('helvetica','normal');
+  data.forEach(d=>{
+    if(y>270){doc.addPage();y=20}
+    doc.text(d.id,14,y);doc.text(d.kapal.substring(0,20),50,y);
+    doc.text(d.dermaga.substring(0,22),100,y);doc.text(d.tglSandar,148,y);doc.text(d.status,172,y);y+=8;
+  });
+  doc.save('laporan-pendaftaran-sandar.pdf');showNotif('✓ PDF berhasil diunduh');
+}
+
+function showNotif(msg){
+  const el=document.getElementById('notif');
+  document.getElementById('notif-text').textContent=msg;
+  el.classList.add('show');setTimeout(()=>el.classList.remove('show'),3000);
+}
+renderHome();
+</script>
+</body>
+</html>
